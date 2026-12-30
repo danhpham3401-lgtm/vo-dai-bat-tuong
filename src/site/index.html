@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<title>Võ Đài Bát Tướng</title>
+<meta name="claude:search" content="Game đối kháng 3D kiểu Street Fighter chơi trên trình duyệt, mười hai tướng, chiêu đặc biệt, siêu chiêu, biến hình, đấu với máy, hai người chung bàn phím hoặc online hai máy. 3D fighting game with twelve balanced characters, transformations, versus AI, online rooms, local two player, training mode and a win-rate balance table. Sân đình lúc hoàng hôn, giao diện đỏ son và vàng.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Be+Vietnam+Pro:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--red:#a81e1c;--deep:#4d0f12;--ink:#2a0a0c;--paper:#fff3d6;--gold:#ffc53d;--jade:#1f9e8c}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--deep);color:var(--paper);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+h1,h2,.d{font-family:"Dela Gothic One","Be Vietnam Pro",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px}
+button:focus-visible{outline:3px solid var(--paper);outline-offset:2px}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.scr{position:fixed;inset:0;display:none}.on{display:flex!important}
+.btn{background:var(--red);padding:8px 20px;font-weight:700;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.btn:hover,.btn[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="c" aria-label="Sàn đấu 3D"></canvas>
+
+<style>
+#load{background:var(--red);flex-direction:column;align-items:center;justify-content:center;gap:20px;z-index:9;text-align:center;padding:16px}
+#load h1{font-size:clamp(34px,8vw,64px)}#load .bar{width:min(320px,80vw);height:12px;background:var(--deep)}#load i{display:block;height:100%;width:0;background:var(--gold)}
+#menu{flex-direction:column;justify-content:center;align-items:flex-start;padding:4vh clamp(16px,6vw,90px);background:linear-gradient(90deg,#8f1816 0 34%,#8f1816cc 46%,#8f181600 66%)}
+#menu h1{font-size:clamp(34px,min(7vw,11vh),84px);max-width:6em;margin-bottom:12px}
+#menu p{max-width:32ch;margin:0 0 22px}
+#menu nav{display:grid;gap:8px;width:min(300px,80vw)}@media(max-height:700px) and (min-width:701px){#menu nav{grid-template-columns:1fr 1fr;width:min(500px,60vw)}#menu nav .btn{font-size:16px;padding:8px 18px}#menu{padding-block:12px;overflow:auto}#menu p{margin-bottom:12px}}
+#menu nav .btn{background:var(--deep);text-align:left;padding:10px 24px;font-size:18px}#menu nav .btn:hover,#menu nav .btn:focus-visible{background:var(--gold);color:var(--ink)}
+#menu small{margin-top:20px;font-size:13px}#menu a{color:inherit}
+@media(max-width:700px){#menu nav .btn{min-height:42px;padding:6px 24px}#menu{justify-content:flex-end;background:linear-gradient(0deg,#8f1816 0 52%,#8f181600 78%)}#menu p{margin-bottom:14px}}
+</style>
+<section id="load" class="scr on"><h1>Võ Đài Bát Tướng</h1><div class="bar"><i id="lb"></i></div><div id="lt">Đang tải nhân vật</div></section>
+<section id="menu" class="scr"><h1>Võ Đài Bát Tướng</h1><p>Mười hai tướng, mỗi tướng hai hình dạng. Đầy nộ thì biến hình.</p>
+<nav><button class="btn" data-mode="cpu">Đấu với máy</button><button class="btn" data-mode="net">Chơi online hai máy</button><button class="btn" data-mode="2p">Hai người chung máy</button><button class="btn" data-mode="train">Luyện tập</button><button class="btn" data-go="keys">Cách chơi</button><button class="btn" data-go="moves">Bảng chiêu</button><button class="btn" data-go="bal">Bảng cân bằng</button></nav>
+<small>Model nhân vật: <a href="https://kaylousberg.com">Kay Lousberg (KayKit)</a>, giấy phép CC0</small></section>
+
+<style>
+#sel{flex-direction:column;justify-content:space-between;padding:12px clamp(12px,3vw,40px) 14px}
+#sel header{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#sel header h2{font-size:clamp(20px,3vw,34px);margin-right:auto;text-shadow:0 2px 0 var(--ink)}
+.info{position:absolute;top:84px;width:min(290px,43vw);background:#2a0a0ce0;padding:12px 16px;border-top:6px solid var(--red)}#i2{right:clamp(12px,3vw,40px);border-color:var(--jade)}
+.info .d{font-size:clamp(20px,2.6vw,30px)}.info p{margin:6px 0;font-size:14px;line-height:1.4}.info ol{margin:0;padding:0;list-style:none;font-size:13px}.info li{display:flex;justify-content:space-between;gap:8px}.info li b{color:var(--gold);white-space:nowrap}
+.dock{background:#2a0a0ce8;padding:10px;display:grid;gap:10px;max-width:1180px;width:100%;margin:0 auto}
+#grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}@media(max-width:1040px){#grid{grid-template-columns:repeat(6,minmax(0,1fr))}.pc{aspect-ratio:1.9!important}}
+.pc{position:relative;padding:0;aspect-ratio:1;background:var(--red);overflow:hidden}.pc img{width:100%;height:100%;object-fit:cover;display:block}
+.pc.p1{outline:4px solid var(--gold);z-index:1}.pc.p2{outline:4px solid #4fd8c4;z-index:1}.pc.p1.p2{outline-color:var(--gold);box-shadow:0 0 0 8px #4fd8c4}
+.pc span{position:absolute;inset:auto 0 0;background:#2a0a0cd9;font-size:13px;line-height:1.5;white-space:nowrap}
+.opts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.opts .btn{padding:6px 14px;font-size:14px}.opts .sp{flex:1}
+#go{background:var(--gold);color:var(--ink);font-size:18px;padding:8px 34px}
+@media(max-width:700px){#grid{grid-template-columns:repeat(4,minmax(0,1fr))}.pc{aspect-ratio:1.8!important}.info{top:112px;padding:8px 10px}.info p{display:none}.info ol{display:none}}
+@media(max-height:560px){.info p,.info ol{display:none}.info{top:62px}.pc{aspect-ratio:1.5}}
+</style>
+<section id="sel" class="scr"><header><h2 id="st"></h2><button class="btn" data-go="menu">Quay lại</button></header><div class="info" id="i1"></div><div class="info" id="i2"></div>
+<div class="dock"><div id="grid"></div><div class="opts"><span id="lvs" class="opts"></span><button class="btn" id="stg"></button><button class="btn" id="fv"></button><button class="btn" id="rnd">Ngẫu nhiên</button><span class="sp"></span><span id="nst"></span><button class="btn" id="cp" hidden>Sao chép link mời</button><button class="btn" id="go">Vào trận</button></div></div></section>
+
+<style>
+#hud{pointer-events:none;flex-direction:column;padding:10px clamp(8px,2vw,28px)}#hud button{pointer-events:auto}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr);gap:6px;align-items:start}
+.hp{height:clamp(20px,3.6vh,32px);background:var(--ink);border:3px solid var(--paper);position:relative;overflow:hidden;transform:skewX(-18deg)}.s2 .hp{transform:skewX(18deg)}
+.hp i{position:absolute;inset:0;transform-origin:right}.s2 .hp i{transform-origin:left}.hp .g{background:#fff}.hp .h{background:var(--gold)}.hp.lowhp .h{background:#ff5b3a}
+.nm{white-space:nowrap;display:flex;gap:10px;align-items:center;padding:4px 12px;font-size:clamp(14px,2vw,20px);text-shadow:0 2px 3px #000}.s2 .nm{flex-direction:row-reverse}
+.w{display:inline-block;width:14px;height:14px;transform:rotate(45deg);border:2px solid var(--paper);margin:0 4px;background:var(--ink)}.w.y{background:var(--gold)}
+#tm{text-align:center;font-size:clamp(30px,5vw,48px);text-shadow:0 3px 0 var(--ink)}
+.mt{position:absolute;bottom:14px;width:min(34vw,380px)}#m1{left:clamp(8px,2vw,28px)}#m2{right:clamp(8px,2vw,28px);text-align:right}
+.mt div{height:14px;background:var(--ink);border:2px solid var(--paper);overflow:hidden}.mt i{display:block;height:100%;background:#4fd8c4;transform-origin:left}#m2 i{transform-origin:right}.mt.full i{background:#ff5b3a;animation:pu .5s infinite alternate}.mt span{white-space:nowrap;font-size:14px;font-weight:700;text-shadow:0 1px 3px #000}
+@keyframes pu{to{background:var(--gold)}}
+.cb{position:absolute;top:26%;font-size:clamp(24px,4.5vw,52px);text-shadow:0 3px 0 var(--ink);opacity:0;transition:opacity .25s}.cb.v{opacity:1;transition:none}.cb small{display:block;font:700 15px "Be Vietnam Pro",sans-serif}#c1{left:4vw}#c2{right:4vw;text-align:right}
+#ann{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:clamp(44px,11vw,130px);text-shadow:0 6px 0 var(--ink);color:var(--gold);opacity:0}#ann.v{opacity:1;animation:zm .18s ease-out}@keyframes zm{from{transform:scale(1.7);opacity:0}}
+#ban{position:absolute;left:0;right:0;bottom:64px;background:var(--red);padding:6px 5vw;font-size:clamp(22px,4vw,44px);transform:scaleX(0);transition:transform .12s}#ban.v{transform:none}#ban.r{background:var(--jade);text-align:right}
+#pz{position:absolute;top:clamp(56px,11vh,84px);left:50%;transform:translateX(-50%);font-size:14px;padding:4px 14px}
+#tr{position:absolute;left:50%;transform:translateX(-50%);top:clamp(106px,20vh,136px);display:none;gap:6px;align-items:center;font-size:14px;white-space:nowrap}
+#lab{position:absolute;left:50%;transform:translateX(-50%);bottom:62px;width:min(860px,94vw);font-size:14px;text-shadow:0 1px 3px #000}#fm{width:100%;height:44px;display:block}#fi{font-weight:700}#fl{font-size:13px}#fl i{display:inline-block;width:12px;height:12px;margin:0 4px 0 8px;vertical-align:-1px}.isT #lab{bottom:auto;top:clamp(150px,30vh,232px)}@media(max-width:560px){#tr{width:96vw;flex-wrap:wrap;justify-content:center}}
+#wait{position:absolute;left:50%;top:45%;transform:translateX(-50%);background:var(--ink);padding:8px 20px;opacity:0}#wait.v{opacity:1}.mt.fm i{background:#ff5b3a}.btn:disabled{opacity:.45;cursor:default}#touch{display:none;position:absolute;inset:auto 0 58px;justify-content:space-between;padding:0 14px;align-items:flex-end}
+.pad{display:grid;grid-template-columns:repeat(3,56px);grid-auto-rows:56px;gap:4px}.pad button,.bt button{background:#2a0a0cb0;border:2px solid #fff3d699;font-size:14px;font-weight:700;touch-action:none}.bt{display:grid;grid-template-columns:repeat(3,62px);gap:8px}.bt button{height:62px;border-radius:50%}.bt button:last-child{grid-column:span 2;border-radius:31px}.bt button{line-height:1.1}.pad .h,.bt .h{background:var(--gold);color:var(--ink)}
+.isT #touch{display:flex}.isT .mt{bottom:6px}.isT [data-mode="2p"]{display:none}@media(max-width:480px){.pad{grid-template-columns:repeat(3,48px);grid-auto-rows:48px}.bt{grid-template-columns:repeat(3,56px);gap:6px}.bt button{height:56px}.pad button,.bt button{padding:0;font-size:13px}.nm{padding:4px 0;gap:4px}#touch{padding:0 8px}}.isT #ban{bottom:auto;top:22%}
+</style>
+<section id="hud" class="scr"><div class="top"><div class="s1"><div class="hp" id="h1"><i class="g"></i><i class="h"></i></div><div class="nm d"><span id="n1"></span><span id="w1"></span></div></div><div id="tm" class="d">60</div><div class="s2"><div class="hp" id="h2"><i class="g"></i><i class="h"></i></div><div class="nm d"><span id="n2"></span><span id="w2"></span></div></div></div>
+<button class="btn" id="pz">Tạm dừng</button>
+<div class="cb d" id="c1"></div><div class="cb d" id="c2"></div><div id="ann" class="d"></div><div id="ban" class="d"></div>
+<div id="wait">Đang chờ đối thủ...</div><div id="tr"><button class="btn" id="dm"></button><button class="btn" id="rs">Về giữa sân</button><button class="btn" id="bxs">Hiện khung va chạm</button></div>
+<div id="lab" hidden><canvas id="fm" width="1080" height="52" aria-label="Thước khung hình"></canvas><div id="fi"></div><div id="fl"><i style="background:#35c46a"></i>Khởi động <i style="background:#ff3b30"></i>Hiệu lực <i style="background:#3f7fe0"></i>Hồi <i style="background:#ffc53d"></i>Bị khựng <i style="background:#4fd8ff"></i>Bất tử <i style="background:#ff8ad8"></i>Hủy được</div></div>
+<div class="mt" id="m1"><span></span><div><i></i></div></div><div class="mt" id="m2"><span></span><div><i></i></div></div>
+<div id="touch"><div class="pad" id="pad"></div><div class="bt" id="bt"></div></div></section>
+
+<style>
+.sheet{background:#2a0a0cf2;overflow:auto;padding:24px clamp(14px,5vw,70px);flex-direction:column;gap:14px;touch-action:auto;z-index:5}.sheet h2{font-size:clamp(28px,4.5vw,46px)}.sheet p{max-width:70ch;margin:0}
+.sheet>*{flex:none}.sheet>.scroll{max-width:100%}.row{display:flex;gap:8px;flex-wrap:wrap}.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}td,th{padding:7px 10px;text-align:center}.name{text-align:left;white-space:nowrap;position:sticky;left:0;background:#2a0a0c}
+#mx td{min-width:64px;border:2px solid #2a0a0c}#mx th img{width:44px;height:44px;display:block;margin:auto;background:var(--red)}
+#net .big{background:var(--gold);color:var(--ink);font-size:20px;padding:12px 40px}#ncode{font:700 22px "Be Vietnam Pro",sans-serif;width:9em;padding:8px 14px;background:var(--paper);color:var(--ink);border:0;text-transform:uppercase}#ncode:focus-visible{outline:3px solid var(--gold)}#ns:empty{display:none}#ns{color:var(--gold)}#net h3{margin:12px 0 0}
+#mb{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px}.mv{background:var(--deep);padding:16px}.mv img{width:120px;height:120px;float:right}.mv h3{font-size:26px;margin:0}.mv p{font-size:14px}.mv ol{clear:both;margin:10px 0 0;padding:0;list-style:none}.mv li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid #fff3d633}.mv b{color:var(--gold);white-space:nowrap;flex:none}.mv small{display:block;font-size:13px;opacity:.8}
+kbd{font:700 14px "Be Vietnam Pro",sans-serif;background:var(--paper);color:var(--ink);padding:2px 8px;border-radius:4px;white-space:nowrap}
+#kt td{text-align:left;border-bottom:1px solid #fff3d633}#kt th{text-align:left}
+#pause{align-items:center;justify-content:center;background:#2a0a0cc9;z-index:6;overflow:auto}#pause>div{display:grid;gap:8px;width:min(400px,92vw)}#pause h2{font-size:40px;margin-bottom:8px}#pm{font-size:14px}#pm li{display:flex;justify-content:space-between;gap:10px}#pm ul{margin:0;padding:0;list-style:none}#pm b{color:var(--gold)}
+</style>
+<section id="keys" class="scr sheet"><div class="row"><h2 style="margin-right:auto">Cách chơi</h2><button class="btn" data-go="menu">Quay lại</button></div>
+<div class="scroll"><table id="kt"><thead><tr><th class="name">Hành động</th><th>Người 1</th><th>Người 2</th></tr></thead><tbody></tbody></table></div>
+<p><b>Đỡ đòn:</b> giữ nút Đỡ, hoặc giữ hướng lùi. Đòn quét thấp phải ngồi đỡ, đòn nhảy và đòn bổ từ trên xuống phải đứng đỡ. Chiêu và siêu chiêu vẫn bào một ít máu khi bị đỡ.</p>
+<p><b>Parry:</b> bấm nút Đỡ ngay trước khi đòn chạm người. Bạn không mất máu, được thêm nộ, còn đối thủ khựng lại đủ lâu để bạn đánh trả. Đạn và siêu chiêu cũng parry được nhưng đối thủ không khựng. Bấm liên tục sẽ không ra parry. Để tập, vào Luyện tập và đổi hình nộm sang "Đánh đều để tập parry".</p>
+<p><b>Khi đang đỡ trúng đòn:</b> giữ Đỡ và bấm Nặng để đẩy lùi đối thủ (1/4 thanh nộ), hoặc bấm Chiêu để phản đòn (nửa thanh nộ).</p>
+<p><b>Vật:</b> đỡ và parry không cản được vật. Bấm nút Vật ngay khi bị túm để gỡ, hoặc nhảy để tránh vật đặc biệt của Cuồng Phủ.</p>
+<p><b>Chiêu:</b> bấm nút Chiêu, thêm hướng ngang, lên hoặc xuống để đổi chiêu, hoặc bấm khi đang nhảy. Tiến + Nặng là đòn riêng của từng tướng. Cũng ra chiêu được theo kiểu Street Fighter: xuống rồi tiến + đánh, xuống rồi lùi + đánh, tiến rồi xuống rồi chéo xuống + đánh.</p>
+<p><b>Biến hình:</b> khi thanh nộ đầy, bấm nút Biến hình. Trong 11 giây bạn có bộ chiêu mới, chạy nhanh hơn, và thanh nộ cạn dần. Dùng siêu chiêu ở dạng này thì tung chiêu cuối rồi trở lại bình thường. Có thể biến hình ngay giữa combo để nối tiếp.</p>
+<p><b>Đứng dậy nhanh:</b> khi bị đánh gục, bấm lúc vừa chạm đất hoặc đang nằm: <b>Nhảy</b> để bật dậy tại chỗ, <b>Lướt</b> để lăn ra sau (giữ hướng tiến để lăn vượt qua đối thủ), <b>Nặng</b> để vừa dậy vừa đá. Lúc bật và lăn không bị đánh trúng, nhưng cuối cú lăn và sau cú đá có một khoảng hở. Bị gục bởi siêu chiêu hoặc vật đặc biệt thì phải nằm lâu hơn một chút mới dậy nhanh được.</p>
+<p><b>Né:</b> lướt chính là né. Trong lúc lướt, đạn, bẫy và tia bay xuyên qua người; ngay lúc bắt đầu lướt thì né được cả đòn cận chiến và vật. Lướt tới để vừa tránh đạn vừa áp sát tướng đánh xa. Sau mỗi lần né phải chờ khoảng 0,8 giây mới né tiếp được, và ra đòn thì hết né.</p>
+<p><b>Trên không:</b> giữ hướng để lái khi đang bay, bấm nhảy lần nữa để nhảy hai lần, bấm Lướt để lướt trên không. Trúng đòn hất tung thì bấm Nhảy để đuổi theo và đánh tiếp trên không: Nhẹ, Nặng, Chiêu.</p>
+<p><b>Phòng tập:</b> vào Luyện tập và bấm Hiện khung va chạm để thấy vùng gây đòn (đỏ), vùng nhận đòn (xanh lá), khung thân (vàng) và vùng vật (tím), kèm thước khung hình cho biết từng giai đoạn của đòn và bên nào được cử động trước. Số liệu mọi chiêu nằm trong Bảng chiêu.</p>
+<p><b>Combo:</b> khi đòn vừa chạm, bấm tiếp theo thứ tự Nhẹ, Nặng, Chiêu, Siêu chiêu. Đòn càng về sau trong combo càng ít sát thương.</p>
+<p><b>Siêu chiêu:</b> đánh trúng và bị đánh đều nạp thanh nộ. Đầy thanh thì dùng được, không bị ngắt lúc khởi động.</p></section>
+<section id="net" class="scr sheet"><div class="row"><h2 style="margin-right:auto">Chơi online</h2><button class="btn" data-go="menu">Quay lại</button></div>
+<p id="ntxt">Một người tạo phòng và gửi mã 4 ký tự cho người kia. Cả hai cùng mở trang này trên máy của mình.</p><p id="ns" role="status"></p>
+<div class="row"><button class="btn big" id="nc">Tạo phòng</button></div><form id="nf" class="row"><input id="ncode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Mã phòng" aria-label="Mã phòng"><button class="btn" id="nj">Vào phòng</button></form>
+<h3 id="nlh">Phòng đang chờ</h3><div class="row" id="nl"></div></section>
+<section id="moves" class="scr sheet"><div class="row"><h2 style="margin-right:auto">Bảng chiêu</h2><button class="btn" data-go="menu">Quay lại</button></div><div class="row" id="mt"></div><div id="mb"></div></section>
+<section id="bal" class="scr sheet"><div class="row"><h2 style="margin-right:auto">Bảng cân bằng</h2><button class="btn" data-go="menu">Quay lại</button></div>
+<p id="bs"></p><div class="row" id="bl"></div><div class="scroll"><table id="mx"></table></div>
+<p>Mỗi ô là tỷ lệ thắng của tướng ở hàng trước tướng ở cột. 50 là ngang nhau. Số liệu đến từ máy đấu với máy, nên giữa người với người kết quả có thể khác.</p></section>
+<section id="pause" class="scr"><div><h2 id="pt">Tạm dừng</h2><button class="btn" id="p0">Tiếp tục</button><button class="btn" id="p1">Đấu lại</button><button class="btn" id="p2">Chọn tướng khác</button><button class="btn" id="p3">Về màn hình chính</button><button class="btn" id="snd"></button><div id="ps"></div><div id="pm"></div></div></section>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="main.js"></script>
+</body></html>
